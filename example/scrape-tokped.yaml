@@ -1,0 +1,26 @@
+name: Tokped Product Scrape
+plugins:
+  - visionbot-tokped-scraper
+browser:
+  stealth: true
+  headless: false
+  userAgent: rotate
+steps:
+  - action: goto
+    url: "https://www.tokopedia.com"
+  - action: login
+    credentials: { username: "${TOKPED_USER}", password: "${TOKPED_PASS}" }
+  - action: vision
+    target: { type: template, image: "templates/search_button.png", threshold: 0.8 }
+    then: click
+  - action: type
+    text: "kamera"
+  - action: vision
+    target: { type: text, text: "Search" }
+    then: click
+  - action: scrape
+    selector: ".product-card"
+    limit: 50
+  - action: plugin
+    name: "tiktok-uploader"
+    params: { products: state.products }
