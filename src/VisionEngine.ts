@@ -17,15 +17,49 @@ export class VisionEngine {
       const screenshot = await this.page.screenshot();
       const { data } = await Tesseract.recognize(screenshot, 'eng');
       const words = data.words || [];
-      const searchText = target.text.toLowerCase();
-      for (const word of words) {
-        if (word.text.toLowerCase().includes(searchText)) {
-          const { x0, y0, x1, y1 } = word.bbox;
-          return {
-            x: (x0 + x1) / 2,
-            y: (y0 + y1) / 2,
-            confidence: word.confidence / 100
-          };
+      const searchText = target.text.toLowerCase().trim();
+      const tokens = searchText.split(/\s+/);
+
+      // Single-token fast path
+      if (tokens.length === 1) {
+        for (const word of words) {
+          if (word.text.toLowerCase().includes(searchText)) {
+            const { x0, y0, x1, y1 } = word.bbox;
+            return {
+              x: (x0 + x1) / 2,
+              y: (y0 + y1) / 2,
+              confidence: word.confidence / 100
+            };
+          }
+        }
+      } else {
+        // Multi-token: find consecutive words matching all tokens in order
+        for (let i = 0; i <= words.length - tokens.length; i++) {
+          let matched = true;
+          for (let j = 0; j < tokens.length; j++) {
+            if (!words[i + j].text.toLowerCase().includes(tokens[j])) {
+              matched = false;
+              break;
+            }
+          }
+          if (matched) {
+            // Union of bounding boxes
+            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+            let totalConf = 0;
+            for (let j = 0; j < tokens.length; j++) {
+              const w = words[i + j].bbox;
+              minX = Math.min(minX, w.x0);
+              minY = Math.min(minY, w.y0);
+              maxX = Math.max(maxX, w.x1);
+              maxY = Math.max(maxY, w.y1);
+              totalConf += words[i + j].confidence;
+            }
+            return {
+              x: (minX + maxX) / 2,
+              y: (minY + maxY) / 2,
+              confidence: (totalConf / tokens.length) / 100
+            };
+          }
         }
       }
     }

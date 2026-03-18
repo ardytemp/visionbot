@@ -1,0 +1,13 @@
+name: Demo
+browser:
+  headless: true
+  stealth: true
+steps:
+  - action: goto
+    url: https://example.com
+  - action: wait
+    ms: 2000
+  - action: clickText
+    text: "Example Domain"
+  - action: wait
+    ms: 2000
