@@ -201,3 +201,23 @@ Add plugins! If you build a useful one, consider sharing via npm with keyword `v
 ## License
 
 MIT
+
+## First-time Setup
+
+After `npm install`, install Playwright browsers:
+
+```bash
+npx playwright install chromium
+```
+
+(Or install all browsers: `npx playwright install`)
+
+## Environment Variables
+
+Some examples need credentials. Set these in your shell:
+
+- `TOKPED_USER` - Tokopedia username/email
+- `TOKPED_PASS` - Tokopedia password
+
+For TikTok upload integration (future), you may need TikTok API keys.
+
