@@ -3,30 +3,38 @@
   "version": "0.1.0",
   "description": "Vision-driven browser automation framework",
   "main": "dist/index.js",
-  "bin": { "visionbot": "dist/cli.js" },
+  "bin": {
+    "visionbot": "dist/cli.js"
+  },
   "scripts": {
     "build": "tsc",
     "start": "node dist/cli.js",
     "dev": "ts-node src/cli.ts",
     "test": "jest"
   },
-  "keywords": ["automation","browser","vision","rpa"],
+  "keywords": [
+    "automation",
+    "browser",
+    "vision",
+    "rpa"
+  ],
   "author": "De",
   "license": "MIT",
   "dependencies": {
-    "playwright": "^1.47.0",
-    "tesseract.js": "^5.0.0",
-    "sharp": "^0.33.0",
-    "yaml": "^2.4.0",
-    "winston": "^3.13.0",
     "commander": "^12.0.0",
+    "playwright": "^1.47.0",
+    "sharp": "^0.33.0",
+    "tesseract.js": "^5.0.0",
+    "winston": "^3.13.0",
+    "yaml": "^2.4.0",
     "zod": "^3.23.0"
   },
   "devDependencies": {
-    "typescript": "^5.5.0",
+    "@types/jest": "^29.5.0",
     "@types/node": "^20.14.0",
-    "ts-node": "^10.9.0",
     "jest": "^29.7.0",
-    "@types/jest": "^29.5.0"
+    "ts-jest": "^29.4.6",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.5.0"
   }
 }

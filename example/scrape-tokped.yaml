@@ -1,23 +1,33 @@
 name: Tokped to TikTok Pipeline
-plugins:
-  - tokped-scraper
-  - tiktok-uploader
 browser:
   stealth: true
   headless: false
-  userAgent: rotate
 steps:
-  - action: plugin
-    name: tokped-scraper
-    actionName: login
-    params:
-      username: ${TOKPED_USER}
-      password: ${TOKPED_PASS}
-  - action: plugin
-    name: tokped-scraper
-    actionName: search
-    params:
-      query: "kamera"
+  - action: goto
+    url: https://www.tokopedia.com/login
+  - action: wait
+    ms: 2000
+  # Login via vision: click username label, type, then password, then login button
+  - action: clickText
+    text: "Username"
+  - action: type
+    text: ${TOKPED_USER}
+  - action: clickText
+    text: "Password"
+  - action: type
+    text: ${TOKPED_PASS}
+  - action: clickText
+    text: "Login"
+  - action: wait
+    ms: 5000
+  - action: goto
+    url: https://www.tokopedia.com
+  - action: wait
+    ms: 2000
+  - action: clickText
+    text: "Search"
+  - action: type
+    text: "kamera"
   - action: plugin
     name: tokped-scraper
     actionName: scrapeProducts

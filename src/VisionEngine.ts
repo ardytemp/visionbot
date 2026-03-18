@@ -1,5 +1,6 @@
 import { Page } from 'playwright';
 import Tesseract from 'tesseract.js';
+import sharp from 'sharp';
 
 export interface VisionResult {
   x: number;
@@ -11,6 +12,7 @@ export class VisionEngine {
   constructor(private page: Page) {}
 
   async find(target: any): Promise<VisionResult | null> {
+    // OCR text search
     if (target.type === 'text' && target.text) {
       const screenshot = await this.page.screenshot();
       const { data } = await Tesseract.recognize(screenshot, 'eng');
@@ -27,6 +29,84 @@ export class VisionEngine {
         }
       }
     }
+    
+    // Template image matching
+    if (target.type === 'image' && target.template) {
+      const templatePath = target.template;
+      try {
+        const screenshotBuffer = await this.page.screenshot();
+        const [templateMetadata, screenshotMetadata] = await Promise.all([
+          sharp(templatePath).metadata(),
+          sharp(screenshotBuffer).metadata()
+        ]);
+        
+        const tw = templateMetadata.width;
+        const th = templateMetadata.height;
+        const sw = screenshotMetadata.width;
+        const sh = screenshotMetadata.height;
+        
+        if (!tw || !th || !sw || !sh || tw > sw || th > sh) {
+          return null;
+        }
+        
+        const [templateData, screenshotData] = await Promise.all([
+          sharp(templatePath).raw().toBuffer(),
+          sharp(screenshotBuffer).raw().toBuffer()
+        ]);
+        
+        const best = this.slideMatch(screenshotData, sw, sh, templateData, tw, th);
+        if (best.confidence > 0.85) {
+          return {
+            x: best.x + tw / 2,
+            y: best.y + th / 2,
+            confidence: best.confidence
+          };
+        }
+      } catch (err) {
+        console.error('Template matching error:', err);
+      }
+    }
+    
     return null;
+  }
+
+  private slideMatch(
+    screenshot: Buffer, sw: number, sh: number,
+    template: Buffer, tw: number, th: number
+  ): { x: number; y: number; confidence: number } {
+    let bestConf = 0;
+    let bestX = 0, bestY = 0;
+    const channels = 4; // RGBA
+    
+    for (let y = 0; y <= sh - th; y += 5) {
+      for (let x = 0; x <= sw - tw; x += 5) {
+        let match = 0;
+        const totalPixels = tw * th;
+        
+        for (let ty = 0; ty < th; ty++) {
+          for (let tx = 0; tx < tw; tx++) {
+            const sIdx = ((y + ty) * sw + (x + tx)) * channels;
+            const tIdx = (ty * tw + tx) * channels;
+            
+            if (
+              screenshot[sIdx] === template[tIdx] &&
+              screenshot[sIdx + 1] === template[tIdx + 1] &&
+              screenshot[sIdx + 2] === template[tIdx + 2]
+            ) {
+              match += 1;
+            }
+          }
+        }
+        
+        const conf = match / totalPixels;
+        if (conf > bestConf) {
+          bestConf = conf;
+          bestX = x;
+          bestY = y;
+        }
+      }
+    }
+    
+    return { x: bestX, y: bestY, confidence: bestConf };
   }
 }
