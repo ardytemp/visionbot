@@ -4,3 +4,4 @@ dist/
 logs/*
 !logs/.keep
 .visionbot-sessions/
+eng.traineddata
