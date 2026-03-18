@@ -1,0 +1,15 @@
+name: Demo Tokped Scrape
+plugins:
+  - tokped-scraper
+browser:
+  stealth: true
+  headless: false
+steps:
+  - action: goto
+    url: "https://www.tokopedia.com/search?q=kamera"
+  - action: plugin
+    name: tokped-scraper
+    actionName: scrapeProducts
+    params:
+      limit: 5
+    store: products
